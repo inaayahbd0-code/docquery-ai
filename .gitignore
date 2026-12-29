@@ -8,11 +8,13 @@ app/uploads/
 backend/test_jwt.py
 backend/test_password.py
 *.db
+test.db
 .pytest_cache/
 .venv/
 
 # Environment
 .env
+.env.*
 .env.local
 
 # IDE/System
