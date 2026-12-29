@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, or_
 
 from app.db.database import get_db
 from app.models.user import User
@@ -28,25 +28,29 @@ async def register_user(
     db: AsyncSession = Depends(get_db)
 ):
     # Verify if user already exists
-    result = await db.execute(select(User).where(User.email == user_data.email))
+    result = await db.execute(select(User).where(or_(User.email == user_data.email, User.username == user_data.username)))
 
-    existing_user = result.scalar_one_or_none()
+    existing_user = result.scalars().first()
 
     if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="Email/username already registered")
      
     # If user does not exist, create a new row in db and hash passwd
     new_user = User(
         username = user_data.username,
         email=user_data.email,
-        hashed_password=hash_password(user_data.password)
+        hashed_password=hash_password(user_data.password),
+        fullname = user_data.fullname,
+        position = user_data.position,
     )
 
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
 
-    return new_user
+    token = create_access_token({"sub": str(new_user.id)})
+    return {"access_token": token, "token_type": "bearer"}
+
 
 @router.post("/login", response_model=TokenResponse)
 async def login_user(

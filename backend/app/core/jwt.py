@@ -1,12 +1,15 @@
 from datetime import datetime, timedelta, timezone
-
+import os
+from dotenv import load_dotenv
 from jose import jwt
 
-SECRET_KEY = "security_on_top"
+load_dotenv()
+
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 ALGORITHM = "HS256"
 
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7
 
 # Create JWT token for the user logged in
 def create_access_token(data:dict) -> str:

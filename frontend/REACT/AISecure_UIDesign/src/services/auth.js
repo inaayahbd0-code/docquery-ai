@@ -12,4 +12,10 @@ export const loginuser = async (email, password) => {
     return response.data;
 };
 
+export const registeruser = async (data) => {
+    const response = await api.post("/auth/register", data);
+    localStorage.setItem("token", response.data.access_token);
+    return response.data;
+};
+
 

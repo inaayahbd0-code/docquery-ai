@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import reactLogo from './assets/react.svg'
+import { ProtectedRoute, PublicOnlyRoute } from "./components/routeguards";
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import './App.css'
@@ -13,9 +14,9 @@ const App = () => {
     
      <Routes>
       
-       <Route path="/" element={<Login/>}/> 
-       <Route path="/signup" element={<Signup/>}/> 
-       <Route path="/dashboard" element={<Dashboard/>}/>
+       <Route path="/" element={<PublicOnlyRoute><Login/></PublicOnlyRoute>}/> 
+       <Route path="/signup" element={<PublicOnlyRoute><Signup/></PublicOnlyRoute>}/> 
+       <Route path="/dashboard" element={<ProtectedRoute><Dashboard/></ProtectedRoute>}/>
      </Routes>
   );
 }

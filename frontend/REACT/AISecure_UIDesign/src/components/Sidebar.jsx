@@ -236,6 +236,15 @@ const Sidebar = ({
                         </div>
 
                     )}
+                    <button
+                        onClick={() => {
+                        localStorage.removeItem("token");
+                        window.location.assign("/");
+                            }}
+                        className="mt-4 rounded-xl border border-indigo-700 py-2 text-sm text-slate-300 hover:text-red-400"
+                >
+                Log out
+                </button>
 
                 </div>
 

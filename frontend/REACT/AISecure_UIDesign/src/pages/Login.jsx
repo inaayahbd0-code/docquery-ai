@@ -1,8 +1,8 @@
 import React from 'react';
-import Signup from "./Signup";
 import {useState } from "react";
 import {loginuser} from "../services/auth";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+
 
 const Login = () =>{
 
@@ -56,8 +56,8 @@ const Login = () =>{
                     Login
                 </button>
                 
-                <div className='mt-3 text-indigo-200' >Or create a new account? 
-                    {/* <Link to="<Signup/>">Sign up here</Link> */}
+                <div className='mt-3 text-indigo-200'>
+                    Or create a new account? <Link to="/signup" className="text-cyan-400 underline">Sign up here</Link>
                 </div>
             </div>
             
