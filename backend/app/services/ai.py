@@ -17,7 +17,7 @@ def generate_summary(
 ):
 
     response = client.models.generate_content(
-        model="gemini-flash-latest",
+        model=os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"),
         contents=f"""
         Summarize the following document.
         

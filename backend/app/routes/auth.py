@@ -22,7 +22,7 @@ router = APIRouter(
     tags=["Authentication"]
 )
 # Register the user with email and add it to the db
-@router.post("/register", response_model=UserResponse)
+@router.post("/register", response_model=TokenResponse)
 async def register_user(
     user_data: UserCreate, 
     db: AsyncSession = Depends(get_db)

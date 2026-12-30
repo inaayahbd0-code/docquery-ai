@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { registeruser } from "../services/auth";
 
 const fields = [
-  { name: "full_name", label: "Name", type: "text", placeholder: "Enter your name..." },
+  { name: "fullname", label: "Name", type: "text", placeholder: "Enter your name..." },
   { name: "email", label: "Email", type: "email", placeholder: "Enter your email..." },
   { name: "position", label: "Position", type: "text", placeholder: "Enter your position..." },
   { name: "username", label: "Username", type: "text", placeholder: "Choose a username...", minLength: 3 },
@@ -13,7 +13,7 @@ const fields = [
 
 const Signup = () => {
   const [form, setForm] = useState({
-    full_name: "", email: "", position: "", username: "", password: "", confirm: "",
+    fullname: "", email: "", position: "", username: "", password: "", confirm: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
