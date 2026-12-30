@@ -33,7 +33,7 @@ const Copilot = ({ selectedocument }) => {
 
             } catch (error) {
 
-                console.error(error);
+                console.error(error.message);
 
                 setMessages([]);
 
@@ -102,7 +102,7 @@ const Copilot = ({ selectedocument }) => {
 
         } catch (error) {
 
-            console.error(error);
+            console.error(error.message);
 
             setQuestion(currentQuestion);
 

@@ -13,7 +13,7 @@ client = genai.Client(
 async def generate_embedding(text: str) -> list[float]:
     for _ in range(3):
         try:
-            response = client.models.embed_content(
+            response = await client.aio.models.embed_content(
                 model="gemini-embedding-001",
                 contents=text,
             )

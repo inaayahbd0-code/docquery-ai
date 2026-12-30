@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import (
 DATABASE_URL = "sqlite+aiosqlite:///./test.db"
 
 
-engine = create_async_engine(DATABASE_URL, echo = True)
+engine = create_async_engine(DATABASE_URL, echo = False)
 
 
 class Base(DeclarativeBase):

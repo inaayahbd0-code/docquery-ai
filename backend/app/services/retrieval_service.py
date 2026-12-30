@@ -21,11 +21,9 @@ async def retrieve_relevant_chunks(
     scores = []
 
     question_embedding = await generate_embedding(question)
-    print(len(question_embedding))
 
     for chunk in chunks:
         if chunk.embedding is None:
-            print(chunk.embedding is None)
             continue
         
         similarity = cosine_similarity(

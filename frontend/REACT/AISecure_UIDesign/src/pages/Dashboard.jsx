@@ -33,7 +33,7 @@ const Dashboard = () => {
 
         } catch (error) {
 
-            console.error(error);
+            console.error(error.message);
 
             setError(
                 error.response?.data?.detail ||
@@ -64,7 +64,7 @@ const Dashboard = () => {
 
         } catch (error) {
 
-            console.error(error);
+            console.error(error.message);
 
             setError(
                 error.response?.data?.detail ||
@@ -85,7 +85,7 @@ const Dashboard = () => {
 
         } catch (error) {
 
-            console.error(error);
+            console.error(error.message);
 
             setError(
                 "Unable to load your documents. Please refresh the page."

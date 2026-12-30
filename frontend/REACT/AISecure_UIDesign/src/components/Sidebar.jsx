@@ -149,7 +149,9 @@ const Sidebar = ({
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleDelete(doc.id);
+                                        if (window.confirm(`Delete "${doc.filename}"?`)) {
+                                            handleDelete(doc.id);
+                                        }
                                     }}
                                     className="
                                         ml-3

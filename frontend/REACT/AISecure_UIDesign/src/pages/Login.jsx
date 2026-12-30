@@ -13,14 +13,10 @@ const Login = () =>{
 
     const handlelogin = async () => {
         try {
-            const response = await loginuser(
-                email,
-                password
-            );
-            console.log(response);
-            navigate("/dashboard")
+            await loginuser(email, password);
+            navigate("/dashboard");
         } catch (error) {
-            console.error(error);
+            console.error("Login failed:", error.response?.status);
             alert("Invalid email or password");
         }
     };

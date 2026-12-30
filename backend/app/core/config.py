@@ -8,5 +8,4 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-settings = Settings()
-print(settings.GOOGLE_API_KEY[:10])
+settings = Settings() # type: ignore[call-arg]

@@ -1,7 +1,8 @@
 from pathlib import Path
-import shutil
 import uuid
-
+import logging
+from fastapi.concurrency import run_in_threadpool
+from app.services.chunk_service import split_text
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
@@ -14,7 +15,6 @@ from app.models.document import Document
 from app.models.user import User
 from app.schemas.document import DocumentResponse
 from app.services.ai import generate_summary
-from app.services.chunk_service import create_chunks
 from app.services.pdf_service import extract_text_from_pdf
 from app.services.embedding_service import generate_embedding
 
@@ -26,80 +26,71 @@ router = APIRouter(
 UPLOAD_DIRECTORY = Path("app/uploads")
 
 
+
+logger = logging.getLogger(__name__)
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+
 @router.post("/upload", response_model=DocumentResponse)
 async def upload_document(
-    file: UploadFile = File(...),   # File is uploaded
-    db: AsyncSession = Depends(get_db), # Fetch a database session
-    current_user: User = Depends(get_current_user), # Fetch user
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-
-    # Allow only PDFs
     if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are allowed."
-        )
+        raise HTTPException(400, "Only PDF files are allowed.")
 
-    # Create uploads folder if it doesn't exist
+    contents = await file.read(MAX_FILE_SIZE + 1)
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(413, "File must be 10 MB or smaller.")
+    if not contents.startswith(b"%PDF-"):
+        raise HTTPException(400, "This is not a valid PDF.")
+
     UPLOAD_DIRECTORY.mkdir(parents=True, exist_ok=True)
-
-    # Generate unique filename(stored_filename in db)
     unique_filename = f"{uuid.uuid4()}.pdf"
-
     destination = UPLOAD_DIRECTORY / unique_filename
+    destination.write_bytes(contents)
 
-    # Save uploaded file
-    with destination.open("wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    saved = False
+    try:
+        try:
+            text = await run_in_threadpool(extract_text_from_pdf, destination)
+        except Exception:
+            raise HTTPException(400, "Could not read this PDF.")
 
-    # Extract text from PDF
-    extracted_text = extract_text_from_pdf(destination)
+        if not text.strip():
+            raise HTTPException(422, "No text found. Scanned PDFs aren't supported.")
 
-    # Generate AI summary
-    summary = generate_summary(extracted_text)
+        try:
+            summary = await run_in_threadpool(generate_summary, text)
+            chunks = [
+                DocumentChunk(chunk_text=part, embedding=await generate_embedding(part))
+                for part in split_text(text)
+            ]
+        except Exception:
+            logger.exception("AI processing failed")
+            raise HTTPException(502, "AI processing failed. Please try again.")
 
-    file_size = destination.stat().st_size
-    # Create database document(saves time, cost and api tokens)
-    # Databases like sqlite can handle large amounts of stored info by storing summary and extracted text
-    new_document = Document(
-        filename=file.filename,
-        stored_filename= unique_filename,
-        filepath=str(destination),
-        content_type=file.content_type,
-        file_size = file_size,
-        extracted_text=extracted_text,
-        summary=summary,
-        status="completed",
-        user_id=current_user.id,
-    )
-
-    db.add(new_document)
-    await db.commit()
-    await db.refresh(new_document)
-
-    # Create chunks
-    chunk_data = create_chunks(
-        extracted_text,
-        new_document.id
-    )
-
-    for chunk in chunk_data:
-
-        embedding = await generate_embedding(
-            chunk["chunk_text"]
+        new_document = Document(
+            filename=file.filename,
+            stored_filename=unique_filename,
+            filepath=str(destination),
+            content_type=file.content_type,
+            file_size=len(contents),
+            extracted_text=text,
+            summary=summary,
+            status="completed",
+            user_id=current_user.id,
+            chunks=chunks,
         )
+        db.add(new_document)
+        await db.commit()  # document and chunks are saved together
+        saved = True
+    finally:
+        if not saved:
+            destination.unlink(missing_ok=True)
 
-        db_chunk = DocumentChunk(
-            document_id=chunk["document_id"],
-            chunk_text=chunk["chunk_text"],
-            embedding = embedding,
-        )
-
-        db.add(db_chunk)
-
-    await db.commit()
-
-    return DocumentResponse.model_validate(new_document)
+    return new_document
 
 
 @router.get("/", response_model=list[DocumentResponse])
@@ -183,8 +174,15 @@ async def delete_document(
     if document is None:
         raise HTTPException(status_code=404, detail="Document not found. ")
     
+    file_path = Path(document.filepath)
+
     await db.delete(document)
     await db.commit()
+
+    try:
+        file_path.unlink(missing_ok=True)
+    except OSError:
+        logger.exception("Could not remove file for document %s", document_id)
 
     return {
         "message": "Document deleted successfully."
