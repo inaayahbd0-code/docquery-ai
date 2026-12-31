@@ -1,63 +1,90 @@
-import React from 'react';
-import {useState } from "react";
-import {loginuser} from "../services/auth";
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { loginuser } from "../services/auth";
+import AuthLayout, { inputClass, buttonClass } from "../components/AuthLayout";
 
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-const Login = () =>{
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await loginuser(email, password);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(
+        err.response?.status === 401
+          ? "Invalid email or password."
+          : "Couldn't log in. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    
-    const navigate = useNavigate();
+  return (
+    <AuthLayout title="Welcome back" subtitle="Log in to open your documents.">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <label className="block text-sm text-slate-300">
+          Email
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
 
-    const handlelogin = async () => {
-        try {
-            await loginuser(email, password);
-            navigate("/dashboard");
-        } catch (error) {
-            console.error("Login failed:", error.response?.status);
-            alert("Invalid email or password");
-        }
-    };
+        <label className="block text-sm text-slate-300">
+          Password
+          <input
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
 
-    return (
-        <div className='bg-indigo-950 h-screen flex justify-center items-center '>
-            <div className='flex flex-col w-90 justify-center items-center p-15 bg-indigo-950 transition-all shadow-2xl hover:shadow-[0_0_20px_#22d3ee] duration-400 border-1 border-black-950'>
-                <h1 className='mb-3 text-3xl font-medium mb-2 text-indigo-200 '>Welcome user!!</h1>
-                <div>
-                    <label className='text-indigo-100'>Email</label>
-                    <input
-                        className = "p-2 mt-1 mb-2 bg-indigo-200 srounded-2xl italic text-black text-lg rounded border-indigo-700 border-2 transition-all hover:scale-102 duration-200"
-                        type='email'
-                        value = {email}
-                        placeholder='Enter email...'
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                </div>
-                <div>
-                    <label className='text-indigo-100'>Password</label>
-                    <input
-                        className = "p-2 mt-1 bg-indigo-200 italic text-black text-lg rounded-xl shadow-xl border-indigo-700 border-2 transition-all hover:scale-102"
-                        type="password"
-                        value = {password}
-                        placeholder='Enter password...'
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                </div>
-                <button
-                    onClick={handlelogin}
-                    className="mt-4 w-full bg-cyan-500 text-white font-semibold py-3 rounded-lg
-                     transition-all duration-300 hover:bg-cyan-400 hover:scale-[1.02]">
-                    Login
-                </button>
-                
-                <div className='mt-3 text-indigo-200'>
-                    Or create a new account? <Link to="/signup" className="text-cyan-400 underline">Sign up here</Link>
-                </div>
-            </div>
-            
-        </div>
-    );
-}
+        <button
+          type="button"
+          onClick={() => setShowPassword(!showPassword)}
+          className="text-xs text-cyan-400 hover:underline"
+        >
+          {showPassword ? "Hide password" : "Show password"}
+        </button>
+
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={loading} className={buttonClass}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-slate-400">
+        New here?{" "}
+        <Link to="/signup" className="font-medium text-cyan-400 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+};
+
 export default Login;

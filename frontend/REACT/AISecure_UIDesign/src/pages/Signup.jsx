@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registeruser } from "../services/auth";
+import AuthLayout, { inputClass, buttonClass } from "../components/AuthLayout";
 
 const fields = [
-  { name: "fullname", label: "Name", type: "text", placeholder: "Enter your name..." },
-  { name: "email", label: "Email", type: "email", placeholder: "Enter your email..." },
-  { name: "position", label: "Position", type: "text", placeholder: "Enter your position..." },
-  { name: "username", label: "Username", type: "text", placeholder: "Choose a username...", minLength: 3 },
-  { name: "password", label: "Password", type: "password", placeholder: "Enter your password...", minLength: 8 },
-  { name: "confirm", label: "Confirm Password", type: "password", placeholder: "Confirm your password..." },
+  { name: "fullname", label: "Name", type: "text", placeholder: "Your name" },
+  { name: "email", label: "Email", type: "email", placeholder: "you@example.com" },
+  { name: "position", label: "Position", type: "text", placeholder: "e.g. Student" },
+  { name: "username", label: "Username", type: "text", placeholder: "Min. 3 characters", minLength: 3 },
+  { name: "password", label: "Password", type: "password", placeholder: "Min. 8 characters", minLength: 8 },
+  { name: "confirm", label: "Confirm Password", type: "password", placeholder: "Repeat password" },
 ];
 
 const Signup = () => {
@@ -42,43 +43,42 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-indigo-950 flex justify-center items-center">
-      <form
-        onSubmit={handleSubmit}
-        className="w-[520px] my-10 bg-indigo-950 border-2 shadow-2xl rounded-xl p-10 flex flex-col gap-5 transition-all duration-300 hover:shadow-[0_0_20px_#22d3ee]"
-      >
-        <h1 className="text-3xl font-semibold text-indigo-100 text-center mb-2">
-          Create a New Account
-        </h1>
-
+    <AuthLayout title="Create your account" subtitle="It only takes a minute.">
+      <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
         {fields.map(({ label, ...props }) => (
-          <div key={props.name} className="flex flex-col gap-1">
-            <label className="text-indigo-100">{label}</label>
+          <label
+            key={props.name}
+            className={`block text-sm text-slate-300 ${["fullname", "email"].includes(props.name) ? "sm:col-span-2" : ""}`}
+          >
+            {label}
             <input
               {...props}
               required
               value={form[props.name]}
               onChange={(e) => setForm({ ...form, [props.name]: e.target.value })}
-              className="w-full p-3 rounded bg-slate-200 text-black italic border-2 border-indigo-700 transition-all duration-200 hover:scale-[1.02] focus:outline-none"
+              className={`${inputClass} mt-1`}
             />
-          </div>
+          </label>
         ))}
 
-        {error && <p className="text-red-300 text-sm">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 sm:col-span-2">
+            {error}
+          </p>
+        )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-4 w-full bg-cyan-500 text-white font-semibold py-3 rounded-lg transition-all duration-300 hover:bg-cyan-400 hover:scale-[1.02]"
-        >
-          {loading ? "Creating account..." : "Sign Up"}
+        <button type="submit" disabled={loading} className={`${buttonClass} sm:col-span-2`}>
+          {loading ? "Creating account..." : "Sign up"}
         </button>
-
-        <p className="text-indigo-200 text-center">
-          Already have an account? <Link to="/" className="text-cyan-400 underline">Log in</Link>
-        </p>
       </form>
-    </div>
+
+      <p className="mt-6 text-center text-sm text-slate-400">
+        Already have an account?{" "}
+        <Link to="/" className="font-medium text-cyan-400 hover:underline">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

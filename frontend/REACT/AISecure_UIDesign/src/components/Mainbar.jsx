@@ -69,7 +69,7 @@ const Mainbar = ({
                         tracking-wide
                         text-cyan-400
                     ">
-                        AI SECURE DOCUMENT INSIGHTS
+                        DOCQUERY - AI
                     </h1>
 
                     <div className="mt-2 text-slate-300">
