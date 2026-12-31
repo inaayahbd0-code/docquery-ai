@@ -2,6 +2,10 @@
 
 An intelligent, retrieval-driven document intelligence platform that transforms unstructured PDFs into contextual, searchable knowledge.
 
+![Login](screenshots/Screenshot%20%28905%29.png)
+![Dashboard](screenshots/Screenshot%20%28902%29.png)
+![Chat](screenshots/Screenshot%20%28904%29.png)
+
 > Demo project. Document text is sent to Google's Gemini API, do not upload sensitive files.
 
 ## Features
