@@ -1,3 +1,5 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
@@ -5,7 +7,9 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker
 )
 
-DATABASE_URL = "sqlite+aiosqlite:///./test.db"
+load_dotenv()  # Load environment variables from .env file
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./test.db")
 
 
 engine = create_async_engine(DATABASE_URL, echo = False)

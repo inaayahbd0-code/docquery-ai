@@ -156,6 +156,8 @@ async def download_document(
             status_code=403,
             detail="Not authorized"
         )
+    if not Path(document.filepath).exists():
+        raise HTTPException(404, "The original file is no longer available.")
 
     return FileResponse(
         path=document.filepath,
