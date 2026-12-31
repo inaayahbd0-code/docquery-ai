@@ -1,4 +1,5 @@
 # DocQuery AI
+**Live demo:** https://docquery-ai-blond.vercel.app
 
 An intelligent, retrieval-driven document intelligence platform that transforms unstructured PDFs into contextual, searchable knowledge.
 
